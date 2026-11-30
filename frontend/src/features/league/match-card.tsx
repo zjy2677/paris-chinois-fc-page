@@ -1,7 +1,36 @@
 import { useI18n } from "@/i18n/i18n-provider";
-import type { Match } from "@/types/football";
+import type { Match, Team } from "@/types/football";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Shield } from "lucide-react";
+
+const CLUB_FLA_ID = 322;
+
+function TeamName({ team, align }: { team: Team; align: "left" | "right" }) {
+  const isClub = team.flaId === CLUB_FLA_ID;
+
+  return (
+    <div className={`flex items-start gap-2 ${align === "right" ? "justify-end" : ""}`}>
+      {isClub && align === "left" && (
+        <Shield
+          aria-hidden="true"
+          className="mt-0.5 size-4 shrink-0 fill-primary/20 text-primary sm:mt-1 sm:size-5"
+          strokeWidth={2.25}
+        />
+      )}
+      <p className="break-words font-display text-2xl font-bold uppercase leading-none sm:text-4xl">
+        {team.name}
+      </p>
+      {isClub && align === "right" && (
+        <Shield
+          aria-hidden="true"
+          className="mt-0.5 size-4 shrink-0 fill-primary/20 text-primary sm:mt-1 sm:size-5"
+          strokeWidth={2.25}
+        />
+      )}
+    </div>
+  );
+}
+
 export function MatchCard({
   match,
   compact = false,
@@ -44,18 +73,14 @@ export function MatchCard({
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
         <div className="min-w-0">
-          <p className="break-words font-display text-2xl font-bold uppercase leading-none sm:text-4xl">
-            {match.home.name}
-          </p>
+          <TeamName team={match.home} align="left" />
           <p className="mt-1 text-xs text-muted-foreground">{t("Home")}</p>
         </div>
         <div className="text-center font-display text-3xl font-bold tabular-nums text-copper sm:text-5xl">
           {match.score ? `${match.score[0]} : ${match.score[1]}` : t("VS")}
         </div>
         <div className="min-w-0 text-right">
-          <p className="break-words font-display text-2xl font-bold uppercase leading-none sm:text-4xl">
-            {match.away.name}
-          </p>
+          <TeamName team={match.away} align="right" />
           <p className="mt-1 text-xs text-muted-foreground">{t("Away")}</p>
         </div>
       </div>

@@ -6,7 +6,7 @@ import about from "@/assets/club/about-pitch.jpg";
 import hero from "@/assets/club/team-photo.jpg";
 import training from "@/assets/club-training.jpg";
 import match from "@/assets/match-story.jpg";
-import logo from "@/assets/club/paris-chinois-fc-metallic.png";
+const logo = "/club-crest.jpg";
 export const assets = {
   league,
   contact,
