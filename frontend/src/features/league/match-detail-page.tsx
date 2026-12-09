@@ -1,6 +1,6 @@
 import { TacticalBoard } from "@/features/formations/tactical-board";
 import { Link } from "@tanstack/react-router";
-import { Play } from "lucide-react";
+import { CircleDot, Goal, MoveUpRight, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { localizedPlayerName } from "@/lib/player-name";
@@ -70,66 +70,75 @@ export function MatchDetailPage({ id }: { id: string }) {
             <h2 id="match-events" className="font-display text-4xl font-bold uppercase">
               {t("match.keyEvents")}
             </h2>
-            <ul className="mt-5 divide-y divide-border border-y border-border">
-              {match.events.map((event) => (
-                <li
-                  key={event.id}
-                  className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1 py-4 sm:grid-cols-[3rem_7.5rem_minmax(0,1fr)] sm:items-center sm:gap-x-4"
-                >
-                  <span className="tabular-nums text-muted-foreground">
-                    {event.minute === null ? "—" : `${event.minute}'`}
-                  </span>
-                  <span className="inline-flex items-center gap-2 font-semibold">
-                    <span aria-hidden="true">
-                      {event.event_type === "goal"
-                        ? "⚽"
-                        : event.event_type === "yellow_card"
-                          ? "🟨"
-                          : "🟥"}
-                    </span>
+            <ul className="mt-5 grid gap-3 md:grid-cols-2">
+              {match.events.map((event, index) => {
+                const isGoal = event.event_type === "goal";
+                const isYellowCard = event.event_type === "yellow_card";
+                const eventLabel = t(
+                  isGoal ? "match.goal" : isYellowCard ? "match.yellowCard" : "match.redCard",
+                );
+                const eventColor = isGoal
+                  ? "text-copper"
+                  : isYellowCard
+                    ? "text-yellow-400"
+                    : "text-red-500";
+
+                return (
+                  <li
+                    key={event.id ?? `${event.event_type}-${event.minute ?? "unknown"}-${index}`}
+                    className="relative overflow-hidden border border-border bg-card/60 p-4 pl-5 transition-colors hover:border-copper/40 sm:p-5 sm:pl-6"
+                  >
                     <span
-                      className={
-                        event.event_type === "goal"
-                          ? "text-foreground"
-                          : event.event_type === "yellow_card"
-                            ? "text-yellow-500"
-                            : "text-red-500"
-                      }
-                    >
-                      {t(
-                        event.event_type === "goal"
-                          ? "match.goal"
-                          : event.event_type === "yellow_card"
-                            ? "match.yellowCard"
-                            : "match.redCard",
-                      )}
-                    </span>
-                  </span>
-                  <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 sm:col-start-auto">
-                    <span className="font-semibold">
-                      {localizedPlayerName(
-                        event.player_name ?? t("match.unknownScorer"),
-                        event.player_chinese_name,
-                        language,
-                      )}
-                    </span>
-                    {event.assist_player_name && (
-                      <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <span aria-hidden="true">🎯</span>
-                        <span>
-                          {t("match.assistedBy", {
-                            name: localizedPlayerName(
-                              event.assist_player_name,
-                              event.assist_player_chinese_name,
-                              language,
-                            ),
-                          })}
-                        </span>
-                      </span>
-                    )}
-                  </div>
-                </li>
-              ))}
+                      aria-hidden="true"
+                      className={`absolute inset-y-0 left-0 w-1 ${isGoal ? "bg-copper" : isYellowCard ? "bg-yellow-400" : "bg-red-500"}`}
+                    />
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={`flex size-11 shrink-0 items-center justify-center border border-current bg-background/50 ${eventColor}`}
+                      >
+                        {isGoal ? (
+                          <Goal size={22} aria-hidden="true" />
+                        ) : (
+                          <CircleDot size={22} aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                          <span className={`eyebrow ${eventColor}`}>{eventLabel}</span>
+                          <span className="font-display text-xl font-bold tabular-nums text-muted-foreground">
+                            {event.minute === null ? "—" : `${event.minute}'`}
+                          </span>
+                        </div>
+                        <p className="mt-2 break-words font-display text-2xl font-bold uppercase leading-none text-foreground sm:text-3xl">
+                          {localizedPlayerName(
+                            event.player_name ?? t("match.unknownScorer"),
+                            event.player_chinese_name,
+                            language,
+                          )}
+                        </p>
+                        {event.assist_player_name && (
+                          <div className="mt-3 flex items-center gap-2 border-t border-border/70 pt-3 text-sm text-muted-foreground">
+                            <MoveUpRight
+                              size={15}
+                              className="shrink-0 text-copper"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {t("match.assistedBy", {
+                                name: localizedPlayerName(
+                                  event.assist_player_name,
+                                  event.assist_player_chinese_name,
+                                  language,
+                                ),
+                              })}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}

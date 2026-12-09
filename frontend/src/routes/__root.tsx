@@ -16,7 +16,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppLayout } from "@/app/app-layout";
 import { I18nProvider } from "@/i18n/i18n-provider";
-import crest from "@/assets/club/paris-chinois-fc-metallic.png";
+import { assets } from "@/config/assets";
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -93,7 +93,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: crest, type: "image/png" },
+      { rel: "icon", href: assets.logo, type: "image/jpeg" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
