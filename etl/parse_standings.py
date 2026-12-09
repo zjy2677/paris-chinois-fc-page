@@ -29,19 +29,28 @@ def parse_standings(html: str, config: SourceConfig) -> list[Standing]:
     headings = [x.get_text(" ", strip=True) for x in soup.select("h1")]
     if config.championship_name not in headings:
         raise ValueError("Unexpected championship")
-    candidates = [
-        t
-        for t in soup.select("table")
-        if [x.get_text(" ", strip=True) for x in t.select("thead th")]
-        == ["Pos", "Équipe", "Pts", "J", "G", "N", "P", "Diff"]
+    required_header = ["Pos", "Équipe", "Pts", "J", "G", "N", "P", "Diff"]
+    points_per_match_index = 4
+    extended_header = [
+        *required_header[:points_per_match_index],
+        "Pts/M",
+        *required_header[points_per_match_index:],
     ]
+    candidates = []
+    for table in soup.select("table"):
+        header = [cell.get_text(" ", strip=True) for cell in table.select("thead th")]
+        if header in (required_header, extended_header):
+            candidates.append((table, header))
     if len(candidates) != 1:
         raise ValueError("Expected exactly one complete standings table")
+    table, header = candidates[0]
     rows = []
-    for position, tr in enumerate(candidates[0].select("tbody tr"), 1):
+    for position, tr in enumerate(table.select("tbody tr"), 1):
         cells = tr.select("td")
-        if len(cells) != 8:
+        if len(cells) != len(header):
             raise ValueError("Malformed standings row")
+        if header == extended_header:
+            cells.pop(points_per_match_index)
         link = cells[1].select_one("a[href]")
         match = re.search(r"/teams/(\d+)$", link["href"]) if link else None
         if not match:
